@@ -170,6 +170,14 @@ class ButtonLayout extends DefaultLayout {
             if (itemRenderer != null) {
                 itemRenderer.width = ucx;
             }
+        } else {
+            if (hasFixedMaxWidth(_component)) {
+                var ucx = usableSize.width;
+                var label:Label = component.findComponent(Label, false);
+                if (maxWidth(_component) == _component.width) {
+                    label.width = ucx;
+                }
+            }
         }
 
         if (_component.autoHeight == false) {
