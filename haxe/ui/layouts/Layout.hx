@@ -431,19 +431,9 @@ class Layout implements ILayout {
         return usableSize.height;
     }
 
-    public function calcAutoWidth():Float {
-        return calcAutoSize().width;
-    }
-
-    public function calcAutoHeight():Float {
-        return calcAutoSize().height;
-    }
-
-    public function calcAutoSize(exclusions:Array<Component> = null):Size {
+    public function calcAutoWidth(exclusions:Array<Component> = null):Float {
         var x1:Float = 0xFFFFFF;
         var x2:Float = 0;
-        var y1:Float = 0xFFFFFF;
-        var y2:Float = 0;
         for (child in component.childComponents) {
             if (child.includeInLayout == false || excluded(exclusions, child) == true) {
                 continue;
@@ -457,30 +447,13 @@ class Layout implements ILayout {
                     x2 = child.left + child.componentWidth - marginLeft(child) + marginRight(child);
                 }
             }
-
-            if (child.percentHeight == null || minHeight(child) > 0) {
-                if (child.top < y1) {
-                    y1 = child.top - marginTop(child) + marginBottom(child);
-                }
-                if (child.componentHeight != null && child.top + child.componentHeight > y2) {
-                    y2 = child.top + child.componentHeight - marginTop(child) + marginBottom(child);
-                }
-            }
         }
-
         if (x1 == 0xFFFFFF) {
             x1 = 0;
         }
-        if (y1 == 0xFFFFFF) {
-            y1 = 0;
-        }
-
         var w:Float = (x2 - x1) + (paddingLeft + paddingRight);
-        var h:Float = (y2 - y1) + (paddingTop + paddingBottom);
-
         if ((this is AbsoluteLayout)) {
             w += x1;
-            h += y1;
         }
 
         if (hasFixedMinPercentWidth(component) && component.parentComponent != null && component.parentComponent.layout != null) {
@@ -501,6 +474,44 @@ class Layout implements ILayout {
             }
         }
 
+        if (hasFixedMinWidth(component)) {
+            var min = minWidth(component);
+            if (w < min) w = min;
+        }
+
+        if (hasFixedMaxWidth(component)) {
+            var max = maxWidth(component);
+            if (w > max) w = max;
+        }
+
+        return w;
+    }
+
+    public function calcAutoHeight(exclusions:Array<Component> = null):Float {
+        var y1:Float = 0xFFFFFF;
+        var y2:Float = 0;
+        for (child in component.childComponents) {
+            if (child.includeInLayout == false || excluded(exclusions, child) == true) {
+                continue;
+            }
+
+            if (child.percentHeight == null || minHeight(child) > 0) {
+                if (child.top < y1) {
+                    y1 = child.top - marginTop(child) + marginBottom(child);
+                }
+                if (child.componentHeight != null && child.top + child.componentHeight > y2) {
+                    y2 = child.top + child.componentHeight - marginTop(child) + marginBottom(child);
+                }
+            }
+        }
+        if (y1 == 0xFFFFFF) {
+            y1 = 0;
+        }
+        var h:Float = (y2 - y1) + (paddingTop + paddingBottom);
+        if ((this is AbsoluteLayout)) {
+            h += y1;
+        }
+
         if (hasFixedMinPercentHeight(component) && component.parentComponent != null && component.parentComponent.layout != null) {
             var p = component;
             var min:Float = 0;
@@ -519,19 +530,9 @@ class Layout implements ILayout {
             }
         }
 
-        if (hasFixedMinWidth(component)) {
-            var min = minWidth(component);
-            if (w < min) w = min;
-        }
-
         if (hasFixedMinHeight(component)) {
             var min = minHeight(component);
             if (h < min) h = min;
-        }
-
-        if (hasFixedMaxWidth(component)) {
-            var max = maxWidth(component);
-            if (w > max) w = max;
         }
 
         if (hasFixedMaxHeight(component)) {
@@ -539,6 +540,12 @@ class Layout implements ILayout {
             if (h > max) h = max;
         }
 
+        return h;
+    }
+
+    public function calcAutoSize(exclusions:Array<Component> = null):Size {
+        var w = calcAutoWidth();
+        var h = calcAutoHeight();
         return new Size(w, h);
     }
 
