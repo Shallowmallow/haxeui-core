@@ -14,7 +14,7 @@ class HorizontalContinuousLayout extends HorizontalLayout {
     }
 
     private override function repositionChildren() {
-        if (component.autoWidth == true) {
+        if (component.autoWidth == true && !hasConstrainedWidth(component)) {
             super.repositionChildren();
             return;
         }
@@ -181,23 +181,80 @@ class HorizontalContinuousLayout extends HorizontalLayout {
     }
 
     private override function get_usableSize():Size {
-        if (component.autoWidth == true) {
+        if (component.autoWidth == true && !hasConstrainedWidth(component)) {
             return super.get_usableSize();
         }
 
         var ucx:Float = 0;
-        if (_component.componentWidth != null) {
+        if (hasFixedMaxPercentWidth(_component)) {
+            ucx = maxPercentWidth(_component);
+            ucx -= paddingLeft + paddingRight;
+        } else if (hasFixedMaxWidth(_component)) {
+            ucx = maxWidth(_component);
+            ucx -= paddingLeft + paddingRight;
+        } else if (_component.componentWidth != null) {
             ucx = _component.componentWidth;
             ucx -= paddingLeft + paddingRight;
         }
 
-        var ucy:Float = 0;
-        if (_component.componentHeight != null) {
+        var ucy:Float = super.get_usableSize().height;
+        if (hasFixedMaxPercentHeight(_component)) {
+            ucy = maxPercentHeight(_component);
+            ucy -= paddingTop + paddingBottom;
+        } else if (hasFixedMaxHeight(_component)) {
+            ucx = maxHeight(_component);
+            ucx -= paddingTop + paddingBottom;
+        } else if  (_component.componentHeight != null) {
             ucy = _component.componentHeight;
             ucy -= paddingTop + paddingBottom;
         }
-
         return new Size(ucx, ucy);
+    }
+
+    public override function calcAutoWidth(exclusions:Array<Component> = null):Float {
+
+        var x:Float = 0;
+        for (child in component.childComponents) {
+            if (child.includeInLayout == false || excluded(exclusions, child) == true) {
+                continue;
+            }
+
+            if (child.percentWidth == null || minWidth(child) > 0) {
+                x += horizontalSpacing + child.componentWidth - marginLeft(child) + marginRight(child);
+            }
+        }
+
+        var w = x;
+
+        if (hasFixedMinPercentWidth(component) && component.parentComponent != null && component.parentComponent.layout != null) {
+            var p = component;
+            var min:Float = 0;
+            min = (p.parentComponent.layout.usableSize.width * p.style.minPercentWidth) / 100;
+            if (min > 0 && w < min) {
+                w = min;
+            }
+        }
+
+        if (hasFixedMaxPercentWidth(component) && component.parentComponent != null && component.parentComponent.layout != null) {
+            var p = component;
+            var max:Float = 0;
+            max = (p.parentComponent.layout.usableSize.width * p.style.maxPercentWidth) / 100;
+            if (max > 0 && w > max) {
+                w = max;
+            }
+        }
+
+        if (hasFixedMinWidth(component)) {
+            var min = minWidth(component);
+            if (w < min) w = min;
+        }
+
+        if (hasFixedMaxWidth(component)) {
+            var max = maxWidth(component);
+            if (w > max) w = max;
+        }
+
+        return w;
     }
 }
 

@@ -232,6 +232,14 @@ class Layout implements ILayout {
         return 0;
     }
 
+    private function hasConstrainedWidth(child:Component) {
+        if (hasFixedMinPercentWidth(child)) return true;
+        if (hasFixedMaxPercentWidth(child)) return true;
+        if (hasFixedMinWidth(child)) return true;
+        if (hasFixedMaxWidth(child)) return true;
+        return false;
+    }
+
     private function fixedMinHeight(child:Component):Bool {
         var fixedMinHeight = false;
         if (child != null && child.style != null && child.style.minHeight != null) {
