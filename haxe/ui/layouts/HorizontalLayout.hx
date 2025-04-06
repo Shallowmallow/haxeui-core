@@ -89,7 +89,9 @@ class HorizontalLayout extends DefaultLayout {
                 continue;
             }
 
-            if (child.componentWidth > 0 && (child.percentWidth == null || hasFixedMinWidth(child) == true)) { // means its a fixed width, ie, not a % sized control
+            if (child.componentWidth > 0 && (child.percentWidth != null && hasFixedMinWidth(child))) {
+               // size.width -= minWidth(child) + marginLeft(child) + marginRight(child);
+            } else if (child.componentWidth > 0 && (child.percentWidth == null || hasFixedMinWidth(child))) { // means its a fixed width, ie, not a % sized control
                 if (!hasFixedMinPercentWidth(child)) {
                     size.width -= child.componentWidth + marginLeft(child) + marginRight(child);
                 }

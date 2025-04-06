@@ -452,7 +452,7 @@ class Layout implements ILayout {
                     x1 = child.left - marginLeft(child) + marginRight(child);
                 }
                 if (child.componentWidth != null && child.left + child.componentWidth > x2) {
-                    x2 = child.left + child.componentWidth - marginLeft(child) + marginRight(child);
+                    x2 = child.left + child.componentWidth; // + marginLeft(child) + marginRight(child);
                 }
             }
         }

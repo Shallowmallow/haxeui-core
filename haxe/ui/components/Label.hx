@@ -112,14 +112,21 @@ private class LabelLayout extends DefaultLayout {
             component.getTextDisplay().top = paddingTop;
         }
     }
-
-    public override function calcAutoSize(exclusions:Array<Component> = null):Size {
-        var size:Size = super.calcAutoSize(exclusions);
+    
+    public override function calcAutoWidth(exclusions:Array<Component> = null):Float {
+        var width = super.calcAutoWidth(exclusions);
         if (component.hasTextDisplay() == true) {
-            size.width += component.getTextDisplay().textWidth;
-            size.height += component.getTextDisplay().textHeight;
+            width += component.getTextDisplay().textWidth;
         }
-        return size;
+        return width;
+    }
+
+    public override function calcAutoHeight(exclusions:Array<Component> = null):Float {
+        var height = super.calcAutoHeight(exclusions);
+        if (component.hasTextDisplay() == true) {
+            height += component.getTextDisplay().textHeight;
+        }
+        return height;
     }
 
     private function textAlign(child:Component):String {
