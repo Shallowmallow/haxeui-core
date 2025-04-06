@@ -552,8 +552,8 @@ class Layout implements ILayout {
     }
 
     public function calcAutoSize(exclusions:Array<Component> = null):Size {
-        var w = calcAutoWidth();
-        var h = calcAutoHeight();
+        var w = calcAutoWidth(exclusions);
+        var h = calcAutoHeight(exclusions);
         return new Size(w, h);
     }
 
