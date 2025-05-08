@@ -719,8 +719,8 @@ private class Layout extends VerticalVirtualLayout {
         var data = findComponent("tableview-contents", Box, true, "css");
         if (data != null) {
             //data.lockLayout(true);
+            var headerChildComponents = header.findComponents(Column);
             for (item in data.childComponents) {
-                var headerChildComponents = header.findComponents(Column);
                 for (column in headerChildComponents) {
                     if (column.id == null) {
                         continue;
