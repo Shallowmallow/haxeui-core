@@ -9,6 +9,7 @@ class KeyboardEvent extends UIEvent {
     public var altKey:Bool;
     public var ctrlKey:Bool;
     public var shiftKey:Bool;
+    public var metaKey:Bool;
 
     public function new(type:EventType<KeyboardEvent>) {
         super(type);
@@ -22,6 +23,7 @@ class KeyboardEvent extends UIEvent {
         c.altKey = this.altKey;
         c.ctrlKey = this.ctrlKey;
         c.shiftKey = this.shiftKey;
+        c.metaKey = this.metaKey;
         return c;
     }
 }
